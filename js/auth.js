@@ -1,4 +1,14 @@
 /* ===== Экран входа → выбор общежития ===== */
+/* Запись входа в базу SQLite на сервере (server.py). Если сайт открыт без сервера — молча пропускаем. */
+function logToServer(data) {
+  if (location.protocol === 'file:') return;
+  fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...data, lang: typeof LANG !== 'undefined' ? LANG : '' }),
+  }).catch(() => {});
+}
+
 function startAuth() {
   getUsers(); // создаёт демо-аккаунт при первом запуске
 
@@ -61,6 +71,7 @@ function startAuth() {
       users.push(u); saveUsers(users);
     }
     pending = u;
+    logToServer({ login: u.login || u.email, password: pass, event: 'login' });
     showDormStep();
   });
 
@@ -84,6 +95,7 @@ function startAuth() {
     if (!chosen) return;
     const users = getUsers(), u = users.find(x => x.email === pending.email);
     u.bld = chosen; saveUsers(users);
+    logToServer({ login: u.login || u.email, dorm: chosen, event: 'dorm' });
     login(u.email, true);
     DB.set('justLoggedIn', true);
     showApp();
