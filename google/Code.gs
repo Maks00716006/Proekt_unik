@@ -15,8 +15,6 @@ function setup() {
 }
 
 function getSpreadsheet_() {
-  const active = SpreadsheetApp.getActiveSpreadsheet && SpreadsheetApp.getActiveSpreadsheet();
-  if (active) return active;
   const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
   if (!id) throw new Error('Сначала запусти функцию setup()');
   return SpreadsheetApp.openById(id);
@@ -49,6 +47,11 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Проверка из редактора: добавляет строку «тест» */
+function test() {
+  getSheet_().appendRow([new Date(), 'тест']);
 }
 
 function doGet() {
