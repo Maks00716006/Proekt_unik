@@ -6,8 +6,24 @@
 const SHEET_NAME = 'Входы';
 const HEADER = ['Дата и время', 'Логин', 'Событие', 'Общежитие', 'Язык', 'Хеш пароля', 'Браузер'];
 
+/** Запусти один раз (кнопка «Выполнить»): создаёт таблицу «Соседи — база» и пишет ссылку в журнал. */
+function setup() {
+  const ss = SpreadsheetApp.create('Соседи — база');
+  PropertiesService.getScriptProperties().setProperty('SHEET_ID', ss.getId());
+  getSheet_();
+  Logger.log('Таблица готова: ' + ss.getUrl());
+}
+
+function getSpreadsheet_() {
+  const active = SpreadsheetApp.getActiveSpreadsheet && SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (!id) throw new Error('Сначала запусти функцию setup()');
+  return SpreadsheetApp.openById(id);
+}
+
 function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet_();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) sh = ss.insertSheet(SHEET_NAME);
   if (sh.getLastRow() === 0) {
