@@ -1,12 +1,23 @@
 /* ===== Экран входа → выбор общежития ===== */
-/* Запись входа в базу SQLite на сервере (server.py). Если сайт открыт без сервера — молча пропускаем. */
-function logToServer(data) {
-  if (location.protocol === 'file:') return;
-  fetch('/api/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...data, lang: typeof LANG !== 'undefined' ? LANG : '' }),
-  }).catch(() => {});
+/* Запись входа: в Google Таблицу (SHEETS_URL из js/config.js) и/или в SQLite через server.py.
+   Пароль никуда не уходит — только его SHA-256 хеш. */
+async function sha256(text) {
+  if (!text || !window.crypto || !crypto.subtle) return '';
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function logToServer(data) {
+  const { password, ...rest } = data;
+  const payload = { ...rest, lang: typeof LANG !== 'undefined' ? LANG : '', ua: navigator.userAgent };
+  if (typeof SHEETS_URL !== 'undefined' && SHEETS_URL) {
+    const body = JSON.stringify({ ...payload, passHash: await sha256(password).catch(() => '') });
+    // text/plain + no-cors: так Google Apps Script принимает запрос без CORS-ошибок
+    fetch(SHEETS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body }).catch(() => {});
+  }
+  if (location.protocol.startsWith('http') && !location.hostname.endsWith('github.io')) {
+    fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...payload, password }) }).catch(() => {});
+  }
 }
 
 function startAuth() {

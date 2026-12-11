@@ -34,6 +34,9 @@
 - `python3 tools/stamp_version.py` — новый номер версии у CSS/JS, чтобы браузеры не брали старые файлы из кеша;
 - `python3 tools/build_single.py` — пересобрать `dist/sosedi.html`.
 
+## Запись входов в Google Таблицу
+Работает прямо с GitHub Pages: инструкция в `google/README.md`, ссылку вставить в `js/config.js`.
+
 ## База данных SQLite и выгрузка в Excel
 Чтобы входы записывались в базу, запускайте сайт через сервер:
 ```
