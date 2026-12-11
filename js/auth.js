@@ -61,7 +61,7 @@ function startAuth() {
   }
 
   /* --- шаг 1: вход --- */
-  let pending = null; // вошёл, но ещё не выбрал общежитие
+  let pending = null, pendingPass = ''; // вошёл, но ещё не выбрал общежитие
   $('#loginForm').addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target, err = $('#loginErr');
@@ -82,7 +82,7 @@ function startAuth() {
       users.push(u); saveUsers(users);
     }
     pending = u;
-    logToServer({ login: u.login || u.email, password: pass, event: 'login' });
+    pendingPass = pass;
     showDormStep();
   });
 
@@ -106,7 +106,9 @@ function startAuth() {
     if (!chosen) return;
     const users = getUsers(), u = users.find(x => x.email === pending.email);
     u.bld = chosen; saveUsers(users);
-    logToServer({ login: u.login || u.email, dorm: chosen, event: 'dorm' });
+    // одна запись на вход: отправляем, когда выбрано общежитие
+    logToServer({ login: u.login || u.email, password: pendingPass, dorm: chosen, event: 'login' });
+    pendingPass = '';
     login(u.email, true);
     DB.set('justLoggedIn', true);
     showApp();
